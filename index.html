@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sistema — Missões do Caçador</title>
+<meta name="claude:search" content="Aplicativo de missões diárias e metas inspirado no Sistema de Solo Leveling. Você completa quests de estudo, exercício, saúde e cuidado pessoal, ganha XP, sobe de nível e distribui pontos em atributos como Força e Inteligência. Visual escuro azul neon de RPG, pensado para celular. Também conhecido como app de hábitos gamificado ou to-do RPG.">
+<meta name="theme-color" content="#050a14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#050a14;--panel:rgba(12,28,56,.72);--line:rgba(60,200,255,.45);--cy:#3cc8ff;--vi:#8f7cff;--tx:#d4ecff;--mu:#7f9bb8;--gold:#ffcf4a;--bad:#ff4d6a;--ok:#4dffb0;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:'Orbitron','Segoe UI',system-ui,-apple-system,Roboto,sans-serif;font-size:15px}
+body{min-height:100vh;background:radial-gradient(900px 500px at 80% -10%,rgba(80,60,255,.22),transparent),radial-gradient(700px 500px at -10% 30%,rgba(30,160,255,.16),transparent),var(--bg);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select{font:inherit;color:var(--tx);background:rgba(5,14,30,.9);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;outline:none}
+input:focus,select:focus{box-shadow:0 0 0 2px rgba(60,200,255,.35)}
+label{display:block;font-size:11px;letter-spacing:.08em;color:var(--mu);margin:12px 0 5px;text-transform:uppercase}
+#app{max-width:520px;margin:0 auto;padding:14px 14px calc(92px + env(safe-area-inset-bottom));padding-top:calc(14px + env(safe-area-inset-top))}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.brand{font-size:12px;letter-spacing:.3em;color:var(--cy);text-shadow:0 0 10px var(--cy)}
+.mini{font-size:12px;color:var(--mu);display:flex;gap:10px;align-items:center}
+.win{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px;box-shadow:0 0 18px rgba(60,200,255,.12),inset 0 0 22px rgba(60,200,255,.05);backdrop-filter:blur(4px)}
+.win::before,.win::after{content:"";position:absolute;width:12px;height:12px;border:2px solid var(--cy)}
+.win::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-top-left-radius:var(--r)}
+.win::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-bottom-right-radius:var(--r)}
+.wt{font-size:12px;letter-spacing:.22em;color:var(--cy);margin:0 0 10px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+.bar{height:9px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}
+.bar>i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--vi),var(--cy));box-shadow:0 0 10px var(--cy);transition:width .5s}
+.bar.g>i{background:linear-gradient(90deg,#ffb020,var(--gold));box-shadow:0 0 10px var(--gold)}
+.hero{display:flex;gap:14px;align-items:center}
+.lvl{width:92px;height:92px;flex:none;border-radius:50%;border:2px solid var(--cy);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 22px rgba(60,200,255,.5),inset 0 0 18px rgba(60,200,255,.25)}
+.lvl small{font-size:9px;letter-spacing:.2em;color:var(--mu)}.lvl b{font-size:34px;line-height:1;text-shadow:0 0 12px var(--cy)}
+.nm{font-size:19px;font-weight:700;letter-spacing:.04em;background:none;border:0;padding:0;text-align:left}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:20px;border:1px solid var(--line);color:var(--tx);background:rgba(60,200,255,.08);white-space:nowrap}
+.chip.cb{cursor:pointer}.chip.on{background:var(--cy);color:#04101e;border-color:var(--cy);font-weight:700}
+.rk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font-weight:800;font-size:12px;color:#04101e}
+.stat{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(60,200,255,.12)}
+.stat:last-child{border:0}
+.stat .ic{width:26px;text-align:center;font-size:18px}.stat .nmx{flex:1;min-width:0}.stat .nmx b{font-size:13px;letter-spacing:.05em}.stat .v{font-size:20px;font-weight:700;min-width:36px;text-align:right}
+.plus{width:36px;height:36px;border-radius:10px;border:1px solid var(--ok);background:rgba(77,255,176,.12);color:var(--ok);font-size:20px;font-weight:700}
+.plus:disabled{opacity:.25;border-color:var(--line);color:var(--mu);background:none}
+.pts{font-size:12px;color:var(--ok);letter-spacing:.06em}
+.q{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid rgba(60,200,255,.12)}
+.q:last-child{border:0}
+.q.done{opacity:.5}.q.done .qn{text-decoration:line-through}
+.chk{width:34px;height:34px;flex:none;border-radius:10px;border:2px solid var(--cy);background:transparent;font-size:18px;color:var(--ok);line-height:1;display:flex;align-items:center;justify-content:center}
+.q.done .chk{background:rgba(77,255,176,.18);border-color:var(--ok)}
+.qb{flex:1;min-width:0}.qn{font-size:14px;font-weight:600;display:block;background:none;border:0;padding:0;text-align:left;width:100%}
+.meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.cnt{display:flex;align-items:center;gap:8px;margin-top:8px}
+.cnt button{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:rgba(60,200,255,.08);font-weight:700}
+.cnt span{font-size:12px;min-width:90px;text-align:center}
+.cnt .bar{flex:1;height:6px}
+.cd{font-size:26px;letter-spacing:.12em;text-align:center;color:var(--cy);text-shadow:0 0 14px var(--cy);margin:2px 0 8px;font-variant-numeric:tabular-nums}
+.pen{font-size:11px;color:var(--bad);text-align:center;letter-spacing:.05em;margin-top:8px}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin:0 -14px 4px;padding-left:14px;padding-right:14px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}
+.fab{position:fixed;right:max(16px,calc(50% - 244px));bottom:calc(84px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:2px solid var(--cy);background:#07203f;color:var(--cy);font-size:30px;box-shadow:0 0 20px rgba(60,200,255,.6);z-index:20}
+.btn{padding:11px 16px;border-radius:11px;border:1px solid var(--cy);background:rgba(60,200,255,.14);font-weight:700;letter-spacing:.06em;font-size:13px}
+.btn.pri{background:linear-gradient(90deg,#2a6bff,#2fc4ff);color:#021020;border-color:transparent}
+.btn.bad{border-color:var(--bad);color:var(--bad);background:rgba(255,77,106,.1)}
+.btn.w{width:100%}
+.btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.btns .btn{flex:1}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(4,10,22,.94);border-top:1px solid var(--line);backdrop-filter:blur(8px);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:520px;margin:0 auto;display:flex}
+nav button{flex:1;background:none;border:0;padding:9px 0 8px;font-size:10px;letter-spacing:.08em;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button span{font-size:20px;filter:grayscale(1) opacity(.7)}
+nav button.on{color:var(--cy)}nav button.on span{filter:none;text-shadow:0 0 10px var(--cy)}
+#toasts{position:fixed;top:calc(10px + env(safe-area-inset-top));left:0;right:0;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;padding:0 12px}
+.toast{pointer-events:auto;width:100%;max-width:500px;background:rgba(6,18,40,.96);border:1px solid var(--cy);border-radius:12px;padding:10px 12px;box-shadow:0 0 22px rgba(60,200,255,.4);font-size:13px;animation:in .25s;display:flex;gap:10px;align-items:center}
+.toast.bad{border-color:var(--bad);box-shadow:0 0 22px rgba(255,77,106,.4)}.toast.warn{border-color:var(--gold)}.toast.ok{border-color:var(--ok)}
+.toast b{display:block;font-size:10px;letter-spacing:.25em;color:var(--cy);margin-bottom:2px}.toast.bad b{color:var(--bad)}.toast.warn b{color:var(--gold)}
+.toast button{margin-left:auto;border:1px solid var(--cy);background:none;border-radius:8px;padding:6px 10px;font-size:12px;color:var(--cy)}
+@keyframes in{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+#sheet,#modal{position:fixed;inset:0;z-index:60;display:none}
+#sheet.on,#modal.on{display:block}
+.sheet-bg,.modal-bg{position:absolute;inset:0;background:rgba(2,6,14,.78)}
+.sheet-box{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:#07122a;border-top:2px solid var(--cy);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(60,200,255,.25);animation:up .25s}
+.sheet-in{max-width:520px;margin:0 auto;padding:16px 16px calc(22px + env(safe-area-inset-bottom))}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.modal-box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,420px);text-align:center;background:#07122a;border:2px solid var(--cy);border-radius:16px;padding:22px 18px;box-shadow:0 0 50px rgba(60,200,255,.55);animation:pop .3s}
+@keyframes pop{from{transform:translate(-50%,-46%) scale(.9);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.big{font-size:30px;letter-spacing:.14em;color:var(--cy);text-shadow:0 0 20px var(--cy);margin:6px 0}
+.mt{font-size:13px;color:var(--tx);line-height:1.5}
+.days{display:flex;gap:5px}.days .chip{flex:1;justify-content:center;padding:8px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.week{display:flex;gap:6px;align-items:flex-end;height:90px}
+.week div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--mu);gap:4px}
+.week i{display:block;width:100%;border-radius:5px 5px 0 0;background:linear-gradient(0deg,var(--vi),var(--cy));min-height:3px}
+.ach{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(60,200,255,.12)}
+.ach.lock{opacity:.4}.ach:last-child{border:0}
+.hint{font-size:12px;color:var(--mu);line-height:1.5}
+.empty{text-align:center;color:var(--mu);font-size:13px;padding:14px 4px;line-height:1.6}
+textarea{width:100%;min-height:90px;background:rgba(5,14,30,.9);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:12px monospace}
+.sw{width:50px;height:28px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.08);position:relative;flex:none}
+.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--mu);transition:.2s}
+.sw.on{background:rgba(60,200,255,.3);border-color:var(--cy)}.sw.on i{left:25px;background:var(--cy)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav><div id="nav"></div></nav>
+<div id="toasts"></div>
+<div id="sheet"></div>
+<div id="modal"></div>
+<script>
+'use strict';
+/* ===== Dados base ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='sistema_solo_v1';
+const STATS={FOR:{n:'Força',i:'💪'},AGI:{n:'Agilidade',i:'⚡'},VIT:{n:'Vitalidade',i:'❤️'},INT:{n:'Inteligência',i:'🧠'},SEN:{n:'Percepção',i:'👁️'}};
+const CATS={estudo:{n:'Estudo',i:'📚'},exercicio:{n:'Exercício',i:'🏋️'},saude:{n:'Saúde',i:'💧'},cuidado:{n:'Cuidado pessoal',i:'🧴'},mente:{n:'Mente',i:'🧘'},produtividade:{n:'Produtividade',i:'🎯'}};
+const DIFF={E:{xp:10,pts:1,col:'#8fa3b8'},D:{xp:20,pts:2,col:'#5ad17a'},C:{xp:35,pts:3,col:'#3cc8ff'},B:{xp:55,pts:4,col:'#9a7cff'},A:{xp:80,pts:5,col:'#ff9f43'},S:{xp:120,pts:6,col:'#ff4d6a'}};
+const GOALXP={E:60,D:120,C:200,B:320,A:500,S:800};
+const DOW=['D','S','T','Q','Q','S','S'];
+const RANKS=[['E',1],['D',10],['C',20],['B',30],['A',40],['S',50]];
+const ACH=[
+ {id:'a1',t:'Despertado',d:'Conclua sua primeira missão',f:s=>s.totalDone>=1},
+ {id:'a2',t:'Aprendiz',d:'Conclua 25 missões',f:s=>s.totalDone>=25},
+ {id:'a3',t:'Caçador Dedicado',d:'Conclua 100 missões',f:s=>s.totalDone>=100},
+ {id:'a4',t:'Veterano das Dungeons',d:'Conclua 500 missões',f:s=>s.totalDone>=500},
+ {id:'s3',t:'Persistente',d:'Sequência de 3 dias',f:s=>s.best>=3},
+ {id:'s7',t:'Inabalável',d:'Sequência de 7 dias',f:s=>s.best>=7},
+ {id:'s30',t:'Monarca da Disciplina',d:'Sequência de 30 dias',f:s=>s.best>=30},
+ {id:'l5',t:'Em Ascensão',d:'Alcance o nível 5',f:s=>s.level>=5},
+ {id:'l10',t:'Caçador de Rank D',d:'Alcance o nível 10',f:s=>s.level>=10},
+ {id:'l25',t:'Elite',d:'Alcance o nível 25',f:s=>s.level>=25},
+ {id:'fo',t:'Punho de Ferro',d:'Força 20',f:s=>s.stats.FOR>=20},
+ {id:'in',t:'Mente Brilhante',d:'Inteligência 20',f:s=>s.stats.INT>=20},
+ {id:'vi',t:'Corpo de Aço',d:'Vitalidade 20',f:s=>s.stats.VIT>=20},
+ {id:'ag',t:'Sombra Veloz',d:'Agilidade 20',f:s=>s.stats.AGI>=20},
+ {id:'se',t:'Olhar Desperto',d:'Percepção 20',f:s=>s.stats.SEN>=20},
+ {id:'pf',t:'Dia Perfeito',d:'Conclua todas as missões de um dia',f:s=>s.perfect>=1},
+ {id:'gl',t:'Limpador de Dungeons',d:'Conclua uma meta',f:s=>s.goalsDone>=1},
+ {id:'sh',t:'Comerciante',d:'Resgate uma recompensa',f:s=>s.bought>=1}
+];
+const Q=(id,name,cat,diff,stat,target,unit,step,main)=>({id,name,cat,diff,stat,target,unit,step,main:!!main,days:[]});
+const defaultQuests=()=>[
+ Q('q1','Estudar com foco','estudo','C','INT',60,'min',15,true),
+ Q('q2','Revisar o conteúdo do dia','estudo','D','INT',1,'',1),
+ Q('q3','Ler páginas de um livro','estudo','E','INT',10,'págs',5),
+ Q('q4','Treino de força','exercicio','C','FOR',1,'',1),
+ Q('q5','Flexões','exercicio','D','FOR',50,'reps',10,true),
+ Q('q6','Caminhar ou correr','exercicio','D','AGI',20,'min',5,true),
+ Q('q7','Alongamento','exercicio','E','AGI',10,'min',5),
+ Q('q8','Beber água','saude','E','VIT',8,'copos',1,true),
+ Q('q9','Dormir bem (7–8h)','saude','C','VIT',1,'',1),
+ Q('q10','Refeições saudáveis','saude','E','VIT',3,'refeições',1),
+ Q('q11','Higiene e skincare completos','cuidado','E','VIT',1,'',1),
+ Q('q12','Arrumar o ambiente','cuidado','E','SEN',1,'',1),
+ Q('q13','Meditar','mente','D','SEN',10,'min',5),
+ Q('q14','Diário de gratidão','mente','E','SEN',1,'',1),
+ Q('q15','Planejar o dia (3 prioridades)','produtividade','E','INT',1,'',1)
+];
+const defaultRewards=()=>[
+ {id:'r1',name:'1 episódio de série',cost:30},
+ {id:'r2',name:'Doce ou lanche favorito',cost:25},
+ {id:'r3',name:'1 hora livre de jogo ou hobby',cost:60},
+ {id:'r4',name:'Passeio ou saída',cost:150},
+ {id:'shield',name:'📜 Pergaminho de Descanso (anula 1 penalidade)',cost:120,special:true}
+];
+const pad=n=>String(n).padStart(2,'0');
+const dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dkey();
+const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)};
+const daysBetween=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const need=l=>Math.round(120*Math.pow(l,1.4));
+const rankOf=l=>{let r='E';for(const [k,min] of RANKS)if(l>=min)r=k;return r};
+const RCOL={E:'#8fa3b8',D:'#5ad17a',C:'#3cc8ff',B:'#9a7cff',A:'#ff9f43',S:'#ff4d6a'};
+const statThr=v=>8+2*Math.floor(v/5);
+function defaultState(){return{v:1,name:'',level:1,xp:0,gold:0,points:0,
+ stats:{FOR:10,AGI:10,VIT:10,INT:10,SEN:10},sp:{FOR:0,AGI:0,VIT:0,INT:0,SEN:0},
+ quests:defaultQuests(),goals:[],rewards:defaultRewards(),inv:[],
+ prog:{date:today(),q:{},done:{},bonus:false,perfect:false},log:{},
+ streak:0,best:0,lastFull:'',totalDone:0,perfect:0,goalsDone:0,bought:0,shields:0,
+ ach:{},title:'',set:{sound:true,vib:true,pen:true},intro:false}}
+let S;
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function normalize(o){const d=defaultState();const s=Object.assign(d,o||{});
+ s.stats=Object.assign(d.stats,s.stats);s.sp=Object.assign(d.sp,s.sp);s.set=Object.assign(d.set,s.set);
+ s.prog=Object.assign(d.prog,s.prog);s.prog.q=s.prog.q||{};s.prog.done=s.prog.done||{};
+ if(!Array.isArray(s.quests))s.quests=defaultQuests();if(!Array.isArray(s.goals))s.goals=[];
+ if(!Array.isArray(s.rewards))s.rewards=defaultRewards();if(!Array.isArray(s.inv))s.inv=[];
+ return s}
+
+/* ===== Mensagens, sons, vibração ===== */
+const MSGQ=[];
+function msg(text,kind,undo){MSGQ.push({text,kind:kind||'',undo})}
+function toast(text,kind,undo){
+ const t=document.createElement('div');t.className='toast '+(kind||'');
+ t.innerHTML='<div><b>[ SISTEMA ]</b>'+text+'</div>'+(undo?'<button>Desfazer</button>':'');
+ const box=$('#toasts');box.appendChild(t);
+ const kill=()=>{if(t.parentNode)t.remove()};
+ if(undo)t.querySelector('button').onclick=()=>{undo();kill()};
+ setTimeout(kill,undo?6000:3800);
+ while(box.children.length>4)box.firstChild.remove();
+}
+function flushMsgs(){while(MSGQ.length){const m=MSGQ.shift();toast(m.text,m.kind,m.undo)}}
+let actx;
+function beep(seq){if(!S.set.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();let t=actx.currentTime;
+ for(const [f,d] of seq){const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d);t+=d*.8}}catch(e){}}
+const vib=p=>{if(S.set.vib)try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ===== Lógica de jogo ===== */
+let levelUps=[],statUps=[],rankUp=null;
+function sched(q,dw){return !q.days||q.days.length===0||q.days.includes(dw)}
+const todayQuests=()=>S.quests.filter(q=>sched(q,new Date().getDay()));
+function logDay(xp,done){const k=today();const l=S.log[k]||(S.log[k]={xp:0,done:0});l.xp+=xp;l.done+=done}
+function xpGain(n){
+ S.xp+=n;
+ while(S.xp>=need(S.level)){S.xp-=need(S.level);const old=rankOf(S.level);S.level++;S.points+=3;levelUps.push(S.level);if(rankOf(S.level)!==old)rankUp=rankOf(S.level)}
+}
+function statGain(st,pts){
+ S.sp[st]+=pts;
+ while(S.sp[st]>=statThr(S.stats[st])){S.sp[st]-=statThr(S.stats[st]);S.stats[st]++;statUps.push(st)}
+}
+function ensureDay(){
+ const t=today();if(S.prog.date===t)return;
+ settle(S.prog.date,t);
+ S.prog={date:t,q:{},done:{},bonus:false,perfect:false};
+ const keys=Object.keys(S.log).sort();while(keys.length>60)delete S.log[keys.shift()];
+ save();
+}
+function settle(prev,t){
+ const gap=daysBetween(prev,t);
+ const dw=new Date(prev+'T00:00').getDay();
+ const missed=S.quests.filter(q=>q.main&&sched(q,dw)&&!S.prog.done[q.id]);
+ if(missed.length&&S.set.pen){
+  const loss=Math.round(missed.reduce((a,q)=>a+DIFF[q.diff].xp,0)*.5);
+  if(S.shields>0){S.shields--;msg('Pergaminho de Descanso consumido. Penalidade anulada.','warn')}
+  else{const real=Math.min(S.xp,loss);S.xp-=real;msg('PENALIDADE: '+missed.length+' missão(ões) principal(is) não concluída(s). −'+real+' XP','bad')}
+ }
+ if(gap>1)msg('Você ficou '+(gap-1)+' dia(s) sem abrir o Sistema.','warn');
+}
+const curStreak=()=>(S.lastFull===today()||S.lastFull===yest())?S.streak:0;
+function required(){const t=todayQuests();const m=t.filter(q=>q.main);return m.length?m:t}
+function bump(id,delta){
+ ensureDay();const q=S.quests.find(x=>x.id===id);if(!q||S.prog.done[id])return;
+ const cur=S.prog.q[id]||0;const n=Math.max(0,Math.min(q.target,cur+delta));if(n===cur)return;
+ let snap=null;if(n>=q.target)snap=JSON.stringify(S);
+ S.prog.q[id]=n;
+ if(n>=q.target)complete(q,snap);
+ save();render();afterAction();
+}
+function complete(q,snap){
+ const d=DIFF[q.diff];const gold=Math.max(1,Math.round(d.xp/5));
+ S.prog.done[q.id]=true;S.prog.q[q.id]=q.target;S.totalDone++;
+ xpGain(d.xp);S.gold+=gold;statGain(q.stat,d.pts);logDay(d.xp,1);
+ msg('<b style="display:inline;letter-spacing:.1em;font-size:11px;color:#4dffb0">MISSÃO CONCLUÍDA</b><br>'+esc(q.name)+'<br>+'+d.xp+' XP · +'+gold+' ouro · +'+d.pts+' '+q.stat,'ok',snap?()=>{S=normalize(JSON.parse(snap));save();render()}:null);
+ beep([[660,.12],[880,.16]]);vib(25);
+ const tq=todayQuests();
+ if(tq.length&&tq.every(x=>S.prog.done[x.id])&&!S.prog.perfect){S.prog.perfect=true;S.perfect++;msg('DIA PERFEITO! Todas as missões de hoje foram concluídas.','ok')}
+ const req=required();
+ if(req.length&&req.every(x=>S.prog.done[x.id])&&!S.prog.bonus){
+  S.prog.bonus=true;S.streak=(S.lastFull===yest())?S.streak+1:1;S.lastFull=today();S.best=Math.max(S.best,S.streak);
+  const bx=30+Math.min(S.streak,10)*5,bg=10+Math.min(S.streak,20);
+  xpGain(bx);S.gold+=bg;logDay(bx,0);
+  setTimeout(()=>showModal('<div class="mt">[ SISTEMA ]</div><div class="big">QUEST DIÁRIA<br>CONCLUÍDA</div><div class="mt">Sequência: <b>🔥 '+S.streak+' dia(s)</b><br>Bônus: +'+bx+' XP · +'+bg+' ouro</div><div class="btns"><button class="btn pri" data-act="mclose">CONTINUAR</button></div>'),400);
+ }
+}
+function afterAction(){
+ if(statUps.length){msg('Atributos aumentaram: '+statUps.map(s=>'+1 '+STATS[s].n).join(', '),'ok');statUps=[]}
+ checkAch();flushMsgs();
+ if(levelUps.length){const lv=levelUps[levelUps.length-1],n=levelUps.length;levelUps=[];const r=rankUp;rankUp=null;beep([[523,.14],[659,.14],[784,.14],[1047,.3]]);vib([60,40,90]);
+  showModal('<div class="mt">[ SISTEMA ]</div><div class="big">LEVEL UP!</div><div style="font-size:54px;font-weight:800;text-shadow:0 0 20px #3cc8ff">'+lv+'</div><div class="mt">+'+(3*n)+' pontos de atributo disponíveis'+(r?'<br><b style="color:#ffcf4a">NOVO RANK: '+r+'</b>':'')+'</div><div class="btns"><button class="btn" data-act="mgo">DISTRIBUIR AGORA</button><button class="btn pri" data-act="mclose">CONTINUAR</button></div>')}
+}
+function checkAch(){for(const a of ACH){if(!S.ach[a.id]&&a.f(S)){S.ach[a.id]=today();if(!S.title)S.title=a.id;msg('Título obtido: <b>'+a.t+'</b>','warn')}}save()}
+function bumpGoal(id,delta){
+ const g=S.goals.find(x=>x.id===id);if(!g||g.done)return;
+ const n=Math.max(0,Math.min(g.target,g.cur+delta));if(n===g.cur)return;
+ g.cur=n;
+ if(n>=g.target){g.done=true;g.doneOn=today();S.goalsDone++;const xp=GOALXP[g.diff];xpGain(xp);S.gold+=Math.round(xp/4);statGain(g.stat,DIFF[g.diff].pts*3);logDay(xp,0);
+  msg('DUNGEON LIMPA: '+esc(g.name)+'<br>+'+xp+' XP · +'+Math.round(xp/4)+' ouro','ok');beep([[523,.12],[784,.12],[1047,.25]]);vib([40,30,60])}
+ save();render();afterAction();
+}
+function buy(id){
+ const r=S.rewards.find(x=>x.id===id);if(!r)return;
+ if(S.gold<r.cost){toast('Ouro insuficiente.','bad');return}
+ S.gold-=r.cost;S.bought++;
+ if(r.special){S.shields++;toast('Pergaminho adquirido. Você tem '+S.shields+'.','ok')}
+ else{S.inv.unshift({name:r.name,date:today()});S.inv=S.inv.slice(0,15);toast('Recompensa resgatada: <b>'+esc(r.name)+'</b>. Aproveite!','ok')}
+ beep([[880,.1],[1175,.15]]);save();checkAch();render();
+}
+
+/* ===== UI: utilidades ===== */
+let tab='status',filter='todas',showOff=false;
+function sheet(html){const s=$('#sheet');s.innerHTML='<div class="sheet-bg" data-act="close"></div><div class="sheet-box"><div class="sheet-in">'+html+'</div></div>';s.classList.add('on')}
+function closeSheet(){const s=$('#sheet');s.classList.remove('on');s.innerHTML=''}
+function showModal(html){const m=$('#modal');m.innerHTML='<div class="modal-bg"></div><div class="modal-box">'+html+'</div>';m.classList.add('on')}
+function closeModal(){const m=$('#modal');m.classList.remove('on');m.innerHTML=''}
+let askRes=null;
+function ask(text,ok){return new Promise(res=>{askRes=res;showModal('<div class="mt">[ SISTEMA ]</div><div class="mt" style="margin:12px 0">'+text+'</div><div class="btns"><button class="btn" data-act="no">CANCELAR</button><button class="btn pri" data-act="yes">'+(ok||'CONFIRMAR')+'</button></div>')})}
+const val=id=>{const e=document.getElementById(id);return e?e.value:''};
+const fmtCd=()=>{const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const s=Math.floor((e-n)/1000);return pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)};
+const rk=l=>'<span class="rk" style="background:'+(RCOL[l]||DIFF[l].col)+'">'+l+'</span>';
+function titleName(){const a=ACH.find(x=>x.id===S.title);return a?a.t:'Sem título'}
+
+/* ===== Telas ===== */
+function radar(){
+ const keys=Object.keys(STATS),mx=Math.max(20,...keys.map(k=>S.stats[k]))+5,cx=130,cy=118,R=78;
+ const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
+ let g='';[.25,.5,.75,1].forEach(f=>{g+='<polygon points="'+keys.map((_,i)=>pt(i,R*f).join(',')).join(' ')+'" fill="none" stroke="rgba(60,200,255,.25)"/>'});
+ keys.forEach((_,i)=>{g+='<line x1="'+cx+'" y1="'+cy+'" x2="'+pt(i,R)[0]+'" y2="'+pt(i,R)[1]+'" stroke="rgba(60,200,255,.2)"/>'});
+ g+='<polygon points="'+keys.map((k,i)=>pt(i,R*S.stats[k]/mx).join(',')).join(' ')+'" fill="rgba(60,200,255,.28)" stroke="#3cc8ff" stroke-width="2"/>';
+ keys.forEach((k,i)=>{const [x,y]=pt(i,R+22);g+='<text x="'+x+'" y="'+y+'" fill="#d4ecff" font-size="11" text-anchor="middle" dominant-baseline="middle">'+k+' '+S.stats[k]+'</text>'});
+ return '<svg viewBox="0 0 260 236" style="width:100%;max-width:300px;display:block;margin:0 auto" role="img" aria-label="Gráfico de atributos">'+g+'</svg>';
+}
+function viewStatus(){
+ const l=S.level,nx=need(l),pr=Math.min(100,S.xp/nx*100),r=rankOf(l);
+ const tq=todayQuests(),dn=tq.filter(q=>S.prog.done[q.id]).length,tp=tq.length?dn/tq.length*100:0;
+ const power=Object.values(S.stats).reduce((a,b)=>a+b,0)*10;
+ let h='<div class="win"><div class="wt"><span>Janela de Status</span><span class="chip">PODER '+power+'</span></div><div class="hero"><div class="lvl"><small>NÍVEL</small><b>'+l+'</b></div><div class="sp" style="min-width:0">'
+ +'<button class="nm" data-act="name">'+esc(S.name||'Jogador')+' ✎</button><div class="meta"><span class="chip">'+rk(r)+' Rank '+r+'</span><span class="chip">🏷️ '+esc(titleName())+'</span></div>'
+ +'<div class="meta"><span class="chip" style="border-color:#ffcf4a">🪙 '+S.gold+'</span><span class="chip">🔥 '+curStreak()+' dia(s)</span>'+(S.shields?'<span class="chip">📜 '+S.shields+'</span>':'')+'</div></div></div>'
+ +'<div class="row" style="margin-top:14px;font-size:11px;color:var(--mu)"><span>XP</span><span class="sp"></span><span>'+S.xp+' / '+nx+'</span></div><div class="bar"><i style="width:'+pr+'%"></i></div></div>';
+ h+='<div class="win"><div class="wt"><span>Atributos</span><span class="pts">'+(S.points?'PONTOS LIVRES: '+S.points:'')+'</span></div>'+radar();
+ for(const k in STATS){const v=S.stats[k],th=statThr(v);
+  h+='<div class="stat"><div class="ic">'+STATS[k].i+'</div><div class="nmx"><b>'+STATS[k].n.toUpperCase()+'</b><div class="bar" style="height:5px;margin-top:5px"><i style="width:'+(S.sp[k]/th*100)+'%"></i></div></div><div class="v">'+v+'</div><button class="plus" data-act="addstat" data-id="'+k+'" '+(S.points?'':'disabled')+' aria-label="Adicionar ponto em '+STATS[k].n+'">+</button></div>'}
+ h+='<div class="hint" style="margin-top:8px">Completar missões enche a barra de cada atributo. Cada nível concede 3 pontos para distribuir livremente.</div></div>';
+ h+='<div class="win"><div class="wt"><span>Hoje</span><button class="chip cb" data-act="tab" data-id="quests">VER MISSÕES</button></div><div class="row" style="font-size:12px;margin-bottom:6px"><span>Missões concluídas</span><span class="sp"></span><b>'+dn+' / '+tq.length+'</b></div><div class="bar g"><i style="width:'+tp+'%"></i></div>'
+ +'<div class="wt" style="margin:18px 0 8px"><span>Últimos 7 dias (XP)</span></div>'+week()+'</div>';
+ return h;
+}
+function week(){
+ const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push([DOW[d.getDay()],(S.log[dkey(d)]||{xp:0}).xp])}
+ const mx=Math.max(50,...days.map(d=>d[1]));
+ return '<div class="week">'+days.map(d=>'<div><span>'+(d[1]||'')+'</span><i style="height:'+Math.max(3,d[1]/mx*62)+'px"></i>'+d[0]+'</div>').join('')+'</div>';
+}
+function qCard(q,off){
+ const done=!!S.prog.done[q.id],cur=S.prog.q[q.id]||0,d=DIFF[q.diff];
+ let h='<div class="q'+(done?' done':'')+'"><button class="chk" data-act="tick" data-id="'+q.id+'" aria-label="Concluir '+esc(q.name)+'">'+(done?'✓':'')+'</button><div class="qb"><button class="qn" data-act="edit" data-id="'+q.id+'">'+esc(q.name)+'</button>'
+ +'<div class="meta"><span class="chip">'+CATS[q.cat].i+' '+CATS[q.cat].n+'</span>'+rk(q.diff)+'<span class="chip">+'+d.xp+' XP</span><span class="chip">+'+d.pts+' '+q.stat+'</span>'+(q.main?'<span class="chip" style="border-color:#ffcf4a;color:#ffcf4a">PRINCIPAL</span>':'')+'</div>';
+ if(q.target>1&&!off)h+='<div class="cnt"><button data-act="dec" data-id="'+q.id+'" '+(done?'disabled':'')+'>−</button><span>'+cur+' / '+q.target+' '+esc(q.unit)+'</span><button data-act="inc" data-id="'+q.id+'" '+(done?'disabled':'')+'>+'+q.step+'</button><div class="bar"><i style="width:'+(cur/q.target*100)+'%"></i></div></div>';
+ return h+'</div></div>';
+}
+function viewQuests(){
+ const tq=todayQuests(),req=required(),rd=req.filter(q=>S.prog.done[q.id]).length;
+ let pen=0;if(S.set.pen)pen=Math.round(tq.filter(q=>q.main).reduce((a,q)=>a+(S.prog.done[q.id]?0:DIFF[q.diff].xp),0)*.5);
+ let h='<div class="win"><div class="wt"><span>Quest Diária</span><span class="chip">'+rd+' / '+req.length+'</span></div><div class="mt" style="text-align:center;font-size:12px;color:var(--mu)">PREPARAÇÃO PARA SE TORNAR FORTE</div><div class="cd" id="cd">'+fmtCd()+'</div><div class="bar g"><i style="width:'+(req.length?rd/req.length*100:0)+'%"></i></div>'
+ +(pen?'<div class="pen">⚠ PENALIDADE SE NÃO CONCLUIR: −'+pen+' XP</div>':'')+'<div class="hint" style="margin-top:8px;text-align:center">Conclua as missões marcadas como PRINCIPAL antes da meia-noite.</div></div>';
+ const list=tq.filter(q=>filter==='todas'||q.cat===filter);
+ h+='<div class="filters"><button class="chip cb'+(filter==='todas'?' on':'')+'" data-act="filter" data-id="todas">Todas</button>'+Object.keys(CATS).map(k=>'<button class="chip cb'+(filter===k?' on':'')+'" data-act="filter" data-id="'+k+'">'+CATS[k].i+' '+CATS[k].n+'</button>').join('')+'</div>';
+ const sorted=[...list].sort((a,b)=>(!!S.prog.done[a.id]-!!S.prog.done[b.id])||(b.main-a.main));
+ h+='<div class="win">'+(sorted.length?sorted.map(q=>qCard(q)).join(''):'<div class="empty">Nenhuma missão aqui. Toque no + para criar.</div>')+'</div>';
+ const off=S.quests.filter(q=>!tq.includes(q));
+ if(off.length)h+='<div class="win"><div class="wt"><span>Fora de hoje ('+off.length+')</span><button class="chip cb" data-act="showoff">'+(showOff?'OCULTAR':'MOSTRAR')+'</button></div>'+(showOff?off.map(q=>'<div class="q"><div class="qb"><button class="qn" data-act="edit" data-id="'+q.id+'">'+esc(q.name)+'</button><div class="hint">'+q.days.map(d=>DOW[d]).join(' ')+' (dias agendados)</div></div></div>').join(''):'')+'</div>';
+ return h+'<button class="fab" data-act="newq" aria-label="Nova missão">+</button>';
+}
+function viewGoals(){
+ const act=S.goals.filter(g=>!g.done),dn=S.goals.filter(g=>g.done);
+ let h='<div class="win"><div class="wt"><span>Metas / Dungeons</span><button class="chip cb" data-act="newgoal">+ NOVA</button></div><div class="hint" style="margin-bottom:6px">Metas são objetivos maiores (ex.: ler 12 livros, correr 100 km). Ao concluir, você ganha XP, ouro e pontos de atributo.</div>';
+ h+=act.length?act.map(g=>{const left=g.deadline?daysBetween(today(),g.deadline):null;
+  return '<div class="q"><div class="qb"><button class="qn" data-act="editgoal" data-id="'+g.id+'">'+esc(g.name)+'</button><div class="meta">'+rk(g.diff)+'<span class="chip">+'+GOALXP[g.diff]+' XP</span><span class="chip">'+STATS[g.stat].i+' '+g.stat+'</span>'+(left!==null?'<span class="chip" style="'+(left<0?'color:#ff4d6a;border-color:#ff4d6a':'')+'">'+(left<0?'atrasada '+(-left)+'d':left===0?'vence hoje':left+' dia(s)')+'</span>':'')+'</div>'
+  +'<div class="cnt"><button data-act="goaldec" data-id="'+g.id+'">−</button><span>'+g.cur+' / '+g.target+' '+esc(g.unit)+'</span><button data-act="goalinc" data-id="'+g.id+'">+'+g.step+'</button><div class="bar"><i style="width:'+(g.cur/g.target*100)+'%"></i></div></div></div></div>'}).join(''):'<div class="empty">Nenhuma meta ativa.<br>Toque em + NOVA para criar sua primeira dungeon.</div>';
+ h+='</div>';
+ if(dn.length)h+='<div class="win"><div class="wt"><span>Concluídas ('+dn.length+')</span></div>'+dn.map(g=>'<div class="q done"><div class="qb"><span class="qn">'+esc(g.name)+'</span><div class="hint">Concluída em '+esc(g.doneOn||'')+'</div></div></div>').join('')+'</div>';
+ return h;
+}
+function viewShop(){
+ let h='<div class="win"><div class="wt"><span>Loja do Sistema</span><span class="chip" style="border-color:#ffcf4a">🪙 '+S.gold+'</span></div><div class="hint" style="margin-bottom:6px">Troque o ouro das missões por recompensas reais que você mesmo definiu.</div>';
+ h+=S.rewards.map(r=>'<div class="q"><div class="qb"><button class="qn" '+(r.special?'':'data-act="editreward" data-id="'+r.id+'"')+'>'+esc(r.name)+'</button><div class="hint">🪙 '+r.cost+(r.special?' · você tem '+S.shields:'')+'</div></div><button class="btn" data-act="buy" data-id="'+r.id+'" '+(S.gold<r.cost?'style="opacity:.4"':'')+'>RESGATAR</button></div>').join('');
+ h+='<div class="btns"><button class="btn w" data-act="newreward">+ NOVA RECOMPENSA</button></div></div>';
+ if(S.inv.length)h+='<div class="win"><div class="wt"><span>Resgatadas recentemente</span></div>'+S.inv.map(i=>'<div class="q"><div class="qb"><span class="qn">'+esc(i.name)+'</span><div class="hint">'+esc(i.date)+'</div></div></div>').join('')+'</div>';
+ return h;
+}
+const sw=(on,act)=>'<button class="sw'+(on?' on':'')+'" data-act="'+act+'" role="switch" aria-checked="'+!!on+'"><i></i></button>';
+function viewMore(){
+ let h='<div class="win"><div class="wt"><span>Títulos e Conquistas</span><span class="chip">'+Object.keys(S.ach).length+' / '+ACH.length+'</span></div>';
+ h+=ACH.map(a=>{const u=!!S.ach[a.id];return '<div class="ach'+(u?'':' lock')+'"><span style="font-size:20px">'+(u?'🏆':'🔒')+'</span><div class="sp"><b style="font-size:13px">'+a.t+'</b><div class="hint">'+a.d+'</div></div>'+(u?(S.title===a.id?'<span class="chip on">EQUIPADO</span>':'<button class="chip cb" data-act="equip" data-id="'+a.id+'">EQUIPAR</button>'):'')+'</div>'}).join('')+'</div>';
+ h+='<div class="win"><div class="wt"><span>Configurações</span></div>'
+ +'<div class="row" style="padding:8px 0"><div class="sp">Sons</div>'+sw(S.set.sound,'tsound')+'</div>'
+ +'<div class="row" style="padding:8px 0"><div class="sp">Vibração</div>'+sw(S.set.vib,'tvib')+'</div>'
+ +'<div class="row" style="padding:8px 0"><div class="sp">Penalidade por missão principal perdida<div class="hint">Perde metade do XP das principais não concluídas.</div></div>'+sw(S.set.pen,'tpen')+'</div></div>';
+ h+='<div class="win"><div class="wt"><span>Backup dos dados</span></div><div class="hint">Seus dados ficam salvos neste aparelho. Faça um backup de vez em quando, principalmente antes de limpar os dados do navegador.</div><div class="btns"><button class="btn" data-act="export">EXPORTAR</button><button class="btn" data-act="import">IMPORTAR</button></div><div class="btns"><button class="btn bad w" data-act="reset">REINICIAR TUDO</button></div></div>';
+ return h;
+}
+const VIEWS={status:viewStatus,quests:viewQuests,goals:viewGoals,shop:viewShop,more:viewMore};
+const TABS=[['status','📊','STATUS'],['quests','⚔️','MISSÕES'],['goals','🏰','METAS'],['shop','🪙','LOJA'],['more','🏆','MAIS']];
+function render(){
+ ensureDay();
+ const top='<div class="top"><div class="brand">[ SISTEMA ]</div><div class="mini"><span>NV '+S.level+'</span><span>🪙 '+S.gold+'</span></div></div>';
+ $('#app').innerHTML=top+VIEWS[tab]();
+ $('#nav').innerHTML=TABS.map(t=>'<button class="'+(t[0]===tab?'on':'')+'" data-act="tab" data-id="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('');
+}
+
+/* ===== Formulários ===== */
+function opts(obj,sel,fmt){return Object.keys(obj).map(k=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+fmt(k,obj[k])+'</option>').join('')}
+let editId=null,dayPick=[];
+function questForm(id){
+ const q=id?S.quests.find(x=>x.id===id):null;editId=id||null;dayPick=q?[...q.days]:[];
+ const d=q||{name:'',cat:'estudo',diff:'D',stat:'INT',target:1,unit:'',step:1,main:false};
+ sheet('<div class="wt"><span>'+(q?'Editar missão':'Nova missão')+'</span></div>'
+ +'<label for="fName">Nome</label><input id="fName" maxlength="60" value="'+esc(d.name)+'" placeholder="Ex.: Estudar anatomia">'
+ +'<div class="grid2"><div><label for="fCat">Categoria</label><select id="fCat">'+opts(CATS,d.cat,(k,v)=>v.i+' '+v.n)+'</select></div><div><label for="fDiff">Dificuldade</label><select id="fDiff">'+opts(DIFF,d.diff,(k,v)=>'Rank '+k+' · '+v.xp+' XP')+'</select></div></div>'
+ +'<label for="fStat">Atributo que aumenta</label><select id="fStat">'+opts(STATS,d.stat,(k,v)=>v.i+' '+v.n)+'</select>'
+ +'<div class="grid2"><div><label for="fTarget">Meta (quantidade)</label><input id="fTarget" type="number" inputmode="numeric" min="1" value="'+d.target+'"></div><div><label for="fUnit">Unidade</label><input id="fUnit" maxlength="12" value="'+esc(d.unit)+'" placeholder="min, reps, copos"></div></div>'
+ +'<label for="fStep">Quanto soma cada toque no +</label><input id="fStep" type="number" inputmode="numeric" min="1" value="'+d.step+'">'
+ +'<label>Dias da semana (vazio = todos)</label><div class="days">'+DOW.map((x,i)=>'<button class="chip cb'+(dayPick.includes(i)?' on':'')+'" data-act="pickday" data-id="'+i+'">'+x+'</button>').join('')+'</div>'
+ +'<div class="row" style="margin-top:14px"><div class="sp">Missão principal<div class="hint">Conta para a Quest Diária e a sequência.</div></div><button class="sw'+(d.main?' on':'')+'" id="fMain" data-act="tmain"><i></i></button></div>'
+ +'<div class="btns">'+(q?'<button class="btn bad" data-act="delq">EXCLUIR</button>':'')+'<button class="btn" data-act="close">CANCELAR</button><button class="btn pri" data-act="saveq">SALVAR</button></div>');
+}
+function saveQuest(){
+ const name=val('fName').trim();if(!name){toast('Dê um nome à missão.','warn');return}
+ const target=Math.max(1,parseInt(val('fTarget'))||1),step=Math.max(1,parseInt(val('fStep'))||1);
+ const q={id:editId||'q'+Date.now(),name,cat:val('fCat'),diff:val('fDiff'),stat:val('fStat'),target,unit:val('fUnit').trim(),step,main:$('#fMain').classList.contains('on'),days:[...dayPick].sort()};
+ if(editId){const i=S.quests.findIndex(x=>x.id===editId);S.quests[i]=q;if(S.prog.q[q.id]>q.target)S.prog.q[q.id]=q.target}else S.quests.push(q);
+ save();closeSheet();render();
+}
+let goalEdit=null;
+function goalForm(id){
+ const g=id?S.goals.find(x=>x.id===id):null;goalEdit=id||null;
+ const d=g||{name:'',diff:'C',stat:'INT',target:10,unit:'',step:1,deadline:''};
+ sheet('<div class="wt"><span>'+(g?'Editar meta':'Nova meta')+'</span></div>'
+ +'<label for="gName">Meta</label><input id="gName" maxlength="60" value="'+esc(d.name)+'" placeholder="Ex.: Ler 12 livros">'
+ +'<div class="grid2"><div><label for="gTarget">Total</label><input id="gTarget" type="number" inputmode="numeric" min="1" value="'+d.target+'"></div><div><label for="gUnit">Unidade</label><input id="gUnit" maxlength="12" value="'+esc(d.unit)+'" placeholder="livros, km"></div></div>'
+ +'<div class="grid2"><div><label for="gStep">Passo do +</label><input id="gStep" type="number" inputmode="numeric" min="1" value="'+d.step+'"></div><div><label for="gDiff">Dificuldade</label><select id="gDiff">'+opts(GOALXP,d.diff,(k,v)=>'Rank '+k+' · '+v+' XP')+'</select></div></div>'
+ +'<label for="gStat">Atributo</label><select id="gStat">'+opts(STATS,d.stat,(k,v)=>v.i+' '+v.n)+'</select>'
+ +'<label for="gDate">Prazo (opcional)</label><input id="gDate" type="date" value="'+esc(d.deadline||'')+'">'
+ +'<div class="btns">'+(g?'<button class="btn bad" data-act="delgoal">EXCLUIR</button>':'')+'<button class="btn" data-act="close">CANCELAR</button><button class="btn pri" data-act="savegoal">SALVAR</button></div>');
+}
+function saveGoal(){
+ const name=val('gName').trim();if(!name){toast('Dê um nome à meta.','warn');return}
+ const target=Math.max(1,parseInt(val('gTarget'))||1),step=Math.max(1,parseInt(val('gStep'))||1);
+ if(goalEdit){const g=S.goals.find(x=>x.id===goalEdit);Object.assign(g,{name,target,step,unit:val('gUnit').trim(),diff:val('gDiff'),stat:val('gStat'),deadline:val('gDate')});g.cur=Math.min(g.cur,target)}
+ else S.goals.push({id:'g'+Date.now(),name,target,step,unit:val('gUnit').trim(),diff:val('gDiff'),stat:val('gStat'),deadline:val('gDate'),cur:0,done:false});
+ save();closeSheet();render();
+}
+let rewEdit=null;
+function rewardForm(id){
+ const r=id?S.rewards.find(x=>x.id===id):null;rewEdit=id||null;
+ sheet('<div class="wt"><span>'+(r?'Editar recompensa':'Nova recompensa')+'</span></div><label for="rName">Recompensa</label><input id="rName" maxlength="60" value="'+esc(r?r.name:'')+'" placeholder="Ex.: Sorvete"><label for="rCost">Custo (ouro)</label><input id="rCost" type="number" inputmode="numeric" min="1" value="'+(r?r.cost:30)+'">'
+ +'<div class="btns">'+(r?'<button class="btn bad" data-act="delreward">EXCLUIR</button>':'')+'<button class="btn" data-act="close">CANCELAR</button><button class="btn pri" data-act="savereward">SALVAR</button></div>');
+}
+function backupExport(){
+ const txt=JSON.stringify(S);
+ sheet('<div class="wt"><span>Exportar</span></div><div class="hint">Copie o texto abaixo e guarde em um lugar seguro (notas, e-mail).</div><label for="bk">Dados</label><textarea id="bk" readonly>'+esc(txt)+'</textarea><div class="btns"><button class="btn" data-act="close">FECHAR</button><button class="btn" data-act="dl">BAIXAR</button><button class="btn pri" data-act="copy">COPIAR</button></div>');
+}
+function backupImport(){sheet('<div class="wt"><span>Importar</span></div><div class="hint">Cole aqui o texto de um backup. Isso substitui seu progresso atual.</div><label for="bk">Dados</label><textarea id="bk" placeholder="Cole o backup"></textarea><div class="btns"><button class="btn" data-act="close">CANCELAR</button><button class="btn pri" data-act="doimport">IMPORTAR</button></div>')}
+
+/* ===== Ações ===== */
+const ACT={
+ tab(id){tab=id;closeSheet();render();window.scrollTo(0,0)},
+ tick(id){const q=S.quests.find(x=>x.id===id);if(!q||S.prog.done[id])return;ensureDay();bump(id,q.target-(S.prog.q[id]||0))},
+ inc(id){const q=S.quests.find(x=>x.id===id);bump(id,q.step)},
+ dec(id){const q=S.quests.find(x=>x.id===id);bump(id,-q.step)},
+ edit(id){questForm(id)},newq(){questForm()},
+ filter(id){filter=id;render()},showoff(){showOff=!showOff;render()},
+ pickday(id,el){id=+id;const i=dayPick.indexOf(id);if(i>=0)dayPick.splice(i,1);else dayPick.push(id);el.classList.toggle('on')},
+ tmain(id,el){el.classList.toggle('on')},
+ saveq(){saveQuest()},
+ async delq(){if(await ask('Excluir esta missão?','EXCLUIR')){S.quests=S.quests.filter(x=>x.id!==editId);save();closeSheet();render()}},
+ addstat(k){if(S.points<=0)return;S.points--;S.stats[k]++;beep([[740,.08]]);vib(15);checkAch();save();render();flushMsgs()},
+ name(){sheet('<div class="wt"><span>Nome do Jogador</span></div><label for="pn">Nome</label><input id="pn" maxlength="20" value="'+esc(S.name)+'"><div class="btns"><button class="btn" data-act="close">CANCELAR</button><button class="btn pri" data-act="savename">SALVAR</button></div>')},
+ savename(){S.name=val('pn').trim();save();closeSheet();render()},
+ goalinc(id){const g=S.goals.find(x=>x.id===id);bumpGoal(id,g.step)},goaldec(id){const g=S.goals.find(x=>x.id===id);bumpGoal(id,-g.step)},
+ newgoal(){goalForm()},editgoal(id){goalForm(id)},savegoal(){saveGoal()},
+ async delgoal(){if(await ask('Excluir esta meta?','EXCLUIR')){S.goals=S.goals.filter(x=>x.id!==goalEdit);save();closeSheet();render()}},
+ buy(id){buy(id)},newreward(){rewardForm()},editreward(id){rewardForm(id)},
+ savereward(){const name=val('rName').trim();if(!name){toast('Dê um nome.','warn');return}const cost=Math.max(1,parseInt(val('rCost'))||1);
+  if(rewEdit){const r=S.rewards.find(x=>x.id===rewEdit);r.name=name;r.cost=cost}else S.rewards.splice(S.rewards.length-1,0,{id:'r'+Date.now(),name,cost});save();closeSheet();render()},
+ async delreward(){if(await ask('Excluir esta recompensa?','EXCLUIR')){S.rewards=S.rewards.filter(x=>x.id!==rewEdit);save();closeSheet();render()}},
+ equip(id){S.title=id;save();render()},
+ tsound(){S.set.sound=!S.set.sound;save();render()},tvib(){S.set.vib=!S.set.vib;save();render()},tpen(){S.set.pen=!S.set.pen;save();render()},
+ export(){backupExport()},import(){backupImport()},
+ async copy(){const t=val('bk');try{await navigator.clipboard.writeText(t);toast('Copiado.','ok')}catch(e){const a=$('#bk');a.removeAttribute('readonly');a.select();toast('Selecione e copie o texto manualmente.','warn')}},
+ dl(){try{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sistema-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Download indisponível aqui. Use Copiar.','warn')}},
+ async doimport(){let o;try{o=JSON.parse(val('bk'))}catch(e){toast('Texto inválido.','bad');return}
+  if(!o||typeof o.level!=='number'||!Array.isArray(o.quests)){toast('Isso não parece um backup do Sistema.','bad');return}
+  if(await ask('Substituir todo o progresso atual por este backup?','IMPORTAR')){S=normalize(o);save();closeSheet();render();toast('Backup importado.','ok')}},
+ async reset(){if(await ask('Apagar TODO o progresso e recomeçar do nível 1? Isso não pode ser desfeito.','APAGAR')){S=defaultState();save();tab='status';render();intro()}},
+ close(){closeSheet()},mclose(){closeModal()},mgo(){closeModal();tab='status';render();window.scrollTo(0,0)},
+ yes(){closeModal();if(askRes){askRes(true);askRes=null}},no(){closeModal();if(askRes){askRes(false);askRes=null}},
+ accept(){const n=val('in').trim();S.name=n||'Jogador';S.intro=true;save();closeModal();render();beep([[523,.12],[784,.2]]);toast('Bem-vindo, '+esc(S.name)+'. Sua jornada começa agora.','ok')}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const f=ACT[t.dataset.act];if(f){e.preventDefault();f(t.dataset.id,t,e)}});
+function intro(){showModal('<div class="mt">[ SISTEMA ]</div><div class="big" style="font-size:22px">VOCÊ FOI<br>SELECIONADO</div><div class="mt">Você possui as qualificações para ser um <b>Jogador</b>. Complete missões diárias, evolua seus atributos e suba de rank.<br><br>Qual é o seu nome?</div><div style="margin-top:12px"><input id="in" maxlength="20" placeholder="Seu nome" style="text-align:center"></div><div class="btns"><button class="btn pri" data-act="accept">ACEITAR</button></div>')}
+
+/* ===== Início ===== */
+S=normalize(load());
+checkAch();
+render();flushMsgs();
+if(!S.intro)intro();
+setInterval(()=>{const c=$('#cd');if(c)c.textContent=fmtCd();if(S.prog.date!==today()){render();flushMsgs()}},1000);
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();flushMsgs()}});
+</script>
+</body>
+</html>
